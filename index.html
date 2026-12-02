@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#FBF1F3">
+<title>甜點工作室｜多配方甜點食譜</title>
+<style>
+  :root{
+    --bg:#FBF1F3; --card:#FFFFFF; --ink:#3B2A30; --muted:#8E7880;
+    --accent:#C8576F; --accent-soft:#F8DDE3; --line:#EFDCE1; --warn:#FFF1C9;
+    --c1:#C8576F; --c2:#D98A3D; --c3:#5E8F6C; --c4:#5B7DB8; --c5:#8A63B0; --c6:#7A8088;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;line-height:1.6}
+  header{padding:28px 20px 12px;max-width:1000px;margin:0 auto}
+  h1{margin:0;font-size:28px;letter-spacing:1px}
+  .sub{margin:4px 0 0;color:var(--muted)}
+  main{max-width:1000px;margin:0 auto;padding:0 20px 60px}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 10px}
+  .toolbar input{flex:1 1 220px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:#fff}
+  .btn{border:none;border-radius:12px;padding:12px 16px;font-size:15px;cursor:pointer;background:var(--accent);color:#fff;font-weight:600;font-family:inherit}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.dark{background:var(--ink)}
+  .btn.danger{background:#fff;color:#B23B2E;border:1px solid #E9B8B1}
+  .btn.small{padding:8px 12px;font-size:14px}
+  .btn.tiny{padding:4px 10px;font-size:13px;border-radius:8px}
+  .admin{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+  .banner{display:none;background:var(--warn);border:1px solid #F0D98A;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+  .banner.show{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer;color:var(--ink);font-family:inherit}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+  .card{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line);cursor:pointer;transition:transform .15s, box-shadow .15s;position:relative}
+  .card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(59,42,48,.08)}
+  .ph{aspect-ratio:16/10;background:repeating-linear-gradient(45deg,#F8E8EC,#F8E8EC 10px,#F3DDE3 10px,#F3DDE3 20px);
+    display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;position:relative;overflow:hidden}
+  .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .card-body{padding:14px 16px 16px}
+  .card h3{margin:0 0 6px;font-size:18px}
+  .meta{display:flex;gap:10px;color:var(--muted);font-size:13px;flex-wrap:wrap;align-items:center}
+  .tag{background:var(--accent-soft);color:#9A3049;border-radius:6px;padding:1px 8px;font-size:12px}
+  .parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .dot{font-size:12px;border-radius:6px;padding:1px 8px;color:#fff}
+  .fav{position:absolute;top:10px;right:10px;z-index:1;background:#fff;border:none;border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+  .empty{color:var(--muted);text-align:center;padding:40px 0}
+
+  .overlay{position:fixed;inset:0;background:rgba(40,25,30,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+  .overlay.show{display:flex}
+  .sheet{position:relative;background:#fff;width:100%;max-width:760px;max-height:94vh;overflow:auto;border-radius:20px 20px 0 0;padding:0 0 30px}
+  @media(min-width:800px){.overlay{align-items:center}.sheet{border-radius:20px}}
+  .sheet .ph{aspect-ratio:16/7}
+  .sheet-inner{padding:18px 22px}
+  .sheet h2{margin:0 0 6px}
+  .close{position:absolute;top:12px;right:12px;background:#fff;border:1px solid var(--line);border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer;z-index:2}
+
+  .scale{margin:14px 0;background:var(--bg);padding:12px 14px;border-radius:12px;display:flex;flex-direction:column;gap:10px}
+  .scale-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+  .scale select,.scale input{padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:15px;font-family:inherit;background:#fff}
+  .scale input{width:80px}
+  .ratio{font-weight:700;color:var(--accent)}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 10px;border-bottom:1px solid var(--line);padding-bottom:10px}
+  .tab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-size:14px;cursor:pointer;font-family:inherit;color:var(--ink)}
+  .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .comp{border:1px solid var(--line);border-left:6px solid var(--c1);border-radius:12px;padding:12px 16px;margin-bottom:14px}
+  .comp h3{margin:0 0 4px;font-size:17px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .comp .note{font-size:13px;color:var(--muted)}
+  .comp-total{font-size:13px;color:var(--muted);font-weight:400}
+  h4{margin:12px 0 6px;font-size:15px}
+  ul.ing{list-style:none;padding:0;margin:0}
+  ul.ing li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+  ul.ing li label{display:flex;gap:8px;align-items:center;cursor:pointer}
+  ul.ing li.done span{text-decoration:line-through;color:var(--muted)}
+  ul.ing .from{font-size:12px;color:var(--muted)}
+  ol.steps{padding-left:22px;margin:0}
+  ol.steps li{margin-bottom:8px}
+  .tip{background:#F1F7F2;border-radius:12px;padding:10px 14px;color:#3E6B48;font-size:14px;margin-top:14px}
+  .actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+
+  .form label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+  .form input[type=text],.form input[type=number],.form select,.form textarea{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;background:#fff}
+  .form textarea{min-height:100px;resize:vertical}
+  .form .row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media(max-width:560px){.form .row{grid-template-columns:repeat(2,1fr)}}
+  .hint{color:var(--muted);font-size:12px;font-weight:400}
+  .err{color:#B23B2E;font-size:14px;margin-top:10px;min-height:1em}
+  .photo-box{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .photo-box .ph{width:160px;aspect-ratio:16/10;border-radius:10px}
+  .fcomp{border:1px solid var(--line);border-left:6px solid var(--c1);border-radius:12px;padding:6px 14px 14px;margin:12px 0;background:#FFFCFD}
+  .fcomp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .fcomp-head b{font-size:15px}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:30;display:none;max-width:90vw}
+  .toast.show{display:block}
+  .help ol{padding-left:20px} .help li{margin-bottom:8px}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+
+  /* 列印：只印目前打開的食譜 */
+  @media print{
+    body > header, main, footer, .toast, .close, .actions, .tabs, .scale select, .scale input, .scale .btn{display:none !important}
+    .overlay{position:static;display:block !important;background:none}
+    .sheet{max-height:none;overflow:visible;box-shadow:none;max-width:none;border-radius:0}
+    .sheet .ph{display:none}
+    .comp{break-inside:avoid;display:block !important}
+    ul.ing input{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍰 甜點工作室</h1>
+  <p class="sub">一道甜點，多組配方：蛋糕體、內餡、外皮、夾層分開記，換模具自動換算</p>
+</header>
+
+<main>
+  <div class="toolbar">
+    <input id="q" type="search" placeholder="搜尋甜點或材料，例如：鮮奶油、檸檬">
+    <button class="btn ghost" id="favBtn">♡ 我的收藏</button>
+  </div>
+  <div class="admin">
+    <button class="btn dark small" id="addBtn">＋ 新增甜點</button>
+    <button class="btn ghost small" id="publishBtn">📤 發布給所有人</button>
+  </div>
+  <div class="banner" id="banner">
+    <span>📝 你有修改只存在<b>這台裝置</b>，別人還看不到。</span>
+    <span style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn small" id="bannerPublish">📤 發布</button>
+      <button class="btn ghost small" id="resetBtn">↩ 還原網站版本</button>
+    </span>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<footer>甜點工作室 v1.0 ・ 換模具自動換算 ・ 新增與收藏先存在這台裝置，按「發布」才會給所有人看</footer>
+
+<script>
+/* ===== 預設甜點（網站上沒有 recipes.json 時使用）＊份量為一般常見做法，未經實際試做 ===== */
+const DEFAULT_RECIPES = [
+  { id:"strawberry-cake", name:"草莓鮮奶油蛋糕", category:"蛋糕", level:"中等",
+    mold:{shape:"圓模", size:6}, yieldText:"6 吋 1 個（約 6–8 人份）", activeTime:60, totalTime:180,
+    components:[
+      { name:"戚風蛋糕體", note:"烤箱 170°C，35–40 分鐘",
+        ingredients:[{name:"蛋黃",qty:54,unit:"g"},{name:"細砂糖（蛋黃用）",qty:15,unit:"g"},{name:"沙拉油",qty:30,unit:"g"},{name:"牛奶",qty:40,unit:"g"},{name:"低筋麵粉",qty:55,unit:"g"},{name:"蛋白",qty:120,unit:"g"},{name:"細砂糖（蛋白用）",qty:45,unit:"g"}],
+        steps:["蛋黃加細砂糖拌勻，依序加入沙拉油、牛奶攪拌至乳化。","篩入低筋麵粉，拌到沒有粉粒。","蛋白分 3 次加入細砂糖，打到濕性偏乾性發泡（尖端微彎）。","取 1/3 蛋白霜拌入蛋黃糊，再倒回剩下的蛋白霜，用刮刀輕柔翻拌均勻。","倒入模具，輕敲兩下震出大氣泡，放入預熱好的烤箱。","出爐後立刻倒扣放涼，完全冷卻再脫模，橫切成 3 片。"] },
+      { name:"香緹鮮奶油", note:"鋼盆和鮮奶油都要冰過",
+        ingredients:[{name:"動物性鮮奶油",qty:300,unit:"g"},{name:"細砂糖",qty:24,unit:"g"}],
+        steps:["鮮奶油加細砂糖，鋼盆底下墊冰塊。","用電動攪拌器中速打發，打到有紋路、可以挺立即可，不要打過頭。"] },
+      { name:"夾層與裝飾", note:"",
+        ingredients:[{name:"草莓",qty:250,unit:"g"}],
+        steps:["草莓洗淨、徹底擦乾。","留 6–8 顆整顆做裝飾，其餘切片當夾層。"] },
+      { name:"組裝", note:"組好冷藏至少 1 小時",
+        ingredients:[],
+        steps:["第一片蛋糕抹上一層鮮奶油，鋪草莓片，再抹一層鮮奶油蓋住。","疊上第二片，重複一次。","蓋上第三片，整個蛋糕外圍抹面。","擠花、放上整顆草莓，冷藏定型。"] }
+    ],
+    tip:"草莓一定要擦乾，水分會讓鮮奶油出水、塌陷。" },
+
+  { id:"lemon-tart", name:"檸檬塔", category:"塔派", level:"中等",
+    mold:{shape:"塔模", size:6}, yieldText:"6 吋塔 1 個", activeTime:50, totalTime:240,
+    components:[
+      { name:"甜塔皮", note:"麵團冷藏 1 小時；空烤 170°C，20–25 分鐘",
+        ingredients:[{name:"無鹽奶油（室溫）",qty:60,unit:"g"},{name:"糖粉",qty:40,unit:"g"},{name:"全蛋液",qty:20,unit:"g"},{name:"低筋麵粉",qty:120,unit:"g"},{name:"杏仁粉",qty:15,unit:"g"}],
+        steps:["奶油加糖粉拌勻（不用打發）。","分次加入全蛋液拌勻。","篩入低筋麵粉和杏仁粉，用刮刀壓拌成團。","包保鮮膜壓扁，冷藏 1 小時。","擀成 3 mm 厚，鋪入塔模，用叉子在底部戳洞。","鋪烘焙紙、放重石，空烤至邊緣上色，放涼。"] },
+      { name:"檸檬凝乳內餡", note:"小火邊煮邊攪拌",
+        ingredients:[{name:"全蛋",qty:100,unit:"g"},{name:"細砂糖",qty:80,unit:"g"},{name:"檸檬汁",qty:70,unit:"g"},{name:"檸檬皮屑",qty:1,unit:"顆"},{name:"無鹽奶油",qty:60,unit:"g"}],
+        steps:["全蛋、細砂糖、檸檬汁、皮屑放入鍋中拌勻。","小火加熱，不停攪拌到濃稠（約 80°C，刮刀劃過會留下痕跡）。","離火過篩，趁熱加入切小塊的奶油拌到融化、滑順。"] },
+      { name:"組裝", note:"冷藏至少 2 小時",
+        ingredients:[],
+        steps:["檸檬凝乳倒入烤好放涼的塔殼，抹平表面。","冷藏到凝固即可切塊。"] }
+    ],
+    tip:"刨檸檬皮屑只刨黃色部分，白色的部分會苦。" },
+
+  { id:"tiramisu", name:"提拉米蘇", category:"慕斯／冷藏", level:"簡單",
+    mold:{shape:"方形容器", size:null}, yieldText:"約 4 人份", activeTime:40, totalTime:280,
+    components:[
+      { name:"咖啡液", note:"放涼備用",
+        ingredients:[{name:"濃縮咖啡",qty:150,unit:"ml"},{name:"細砂糖",qty:10,unit:"g"},{name:"咖啡酒（可省略）",qty:15,unit:"ml"}],
+        steps:["熱咖啡加糖拌到溶解。","放涼後加入咖啡酒。"] },
+      { name:"馬斯卡彭餡", note:"蛋黃隔水加熱，比較安全",
+        ingredients:[{name:"蛋黃",qty:3,unit:"顆"},{name:"細砂糖",qty:60,unit:"g"},{name:"馬斯卡彭起司",qty:250,unit:"g"},{name:"動物性鮮奶油",qty:200,unit:"g"}],
+        steps:["蛋黃加細砂糖，隔水加熱並持續攪拌，加熱到約 80°C 後離火。","繼續打到顏色變淺、體積膨脹，放涼。","馬斯卡彭起司攪拌至滑順，拌入蛋黃糊。","鮮奶油另外打到七分發，分兩次拌入。"] },
+      { name:"組裝", note:"冷藏 4 小時以上",
+        ingredients:[{name:"手指餅乾（市售）",qty:18,unit:"根"},{name:"無糖可可粉",qty:null,unit:"適量"}],
+        steps:["手指餅乾快速沾咖啡液（約 1 秒），鋪滿容器底部。","抹上一半的馬斯卡彭餡。","再鋪一層沾過咖啡液的手指餅乾，抹上剩下的餡料。","冷藏定型，吃之前篩上可可粉。"] }
+    ],
+    tip:"手指餅乾沾太久會爛，快速沾一下就好。" }
+];
+
+const LOCAL_KEY = "dessert-recipes-local";
+const FAV_KEY = "dessert-favs";
+const CATS = ["蛋糕","塔派","慕斯／冷藏","餅乾","麵包","其他"];
+const LEVELS = ["簡單","中等","進階"];
+const SIZES = [4,5,6,7,8,9,10];
+const COLORS = ["var(--c1)","var(--c2)","var(--c3)","var(--c4)","var(--c5)","var(--c6)"];
+let siteRecipes = DEFAULT_RECIPES, RECIPES = DEFAULT_RECIPES;
+
+/* ===== 小工具 ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const color = i => COLORS[i % COLORS.length];
+function toast(msg, ms=3000){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),ms); }
+function fmt(n){ if(n>=10) return String(Math.round(n)); return String(Math.round(n*10)/10); }
+function hm(min){ if(!min) return "—"; const h=Math.floor(min/60), m=min%60; return (h?h+" 小時":"")+(m?(h?" ":"")+m+" 分":""); }
+function store(key,val){ try{ if(val===null) localStorage.removeItem(key); else localStorage.setItem(key,JSON.stringify(val)); return true; }catch(e){ return false; } }
+function load(key){ try{ return JSON.parse(localStorage.getItem(key)); }catch(e){ return null; } }
+const allIng = r => r.components.flatMap(c=>c.ingredients);
+
+/* ===== 收藏 ===== */
+let favs = load(FAV_KEY) || [];
+const saveFavs = () => store(FAV_KEY, favs);
+
+/* ===== 本機修改 / 發布狀態 ===== */
+function hasUnpublished(){ return load(LOCAL_KEY) && JSON.stringify(RECIPES)!==JSON.stringify(siteRecipes); }
+function updateBanner(){ $("#banner").classList.toggle("show", !!hasUnpublished()); }
+function saveLocal(){
+  if(!store(LOCAL_KEY, RECIPES)){ toast("⚠️ 儲存失敗：瀏覽器空間不足，請刪掉幾張照片或先發布", 5000); return false; }
+  updateBanner(); return true;
+}
+
+/* ===== 列表 ===== */
+let filter="全部", keyword="", onlyFav=false;
+function photo(r){
+  if(r.noPhoto) return `<div class="ph"><span>圖片位置</span></div>`;
+  const src = r.photo || ("images/" + r.id + ".jpg");
+  return `<div class="ph"><span>圖片位置</span><img src="${esc(src)}" alt="${esc(r.name)}" loading="lazy" onerror="this.remove()"></div>`;
+}
+function renderChips(){
+  const used = ["全部", ...CATS.filter(c=>RECIPES.some(r=>r.category===c))];
+  if(!used.includes(filter)) filter="全部";
+  $("#chips").innerHTML = used.map(f=>`<button class="chip ${f===filter?'on':''}" data-f="${esc(f)}">${esc(f)}</button>`).join("");
+}
+function match(r){
+  if(onlyFav && !favs.includes(r.id)) return false;
+  if(filter!=="全部" && r.category!==filter) return false;
+  if(keyword){ const t=r.name+r.components.map(c=>c.name).join("")+allIng(r).map(i=>i.name).join(""); if(!t.includes(keyword)) return false; }
+  return true;
+}
+function renderGrid(){
+  const list=RECIPES.filter(match);
+  if(!list.length){ $("#grid").innerHTML=`<p class="empty">${onlyFav?"還沒有收藏，點卡片右上角的 ♡ 加入收藏":"找不到符合的甜點"}</p>`; return; }
+  $("#grid").innerHTML = list.map(r=>`
+    <div class="card" data-id="${esc(r.id)}">
+      <button class="fav" data-fav="${esc(r.id)}" aria-label="收藏">${favs.includes(r.id)?'❤️':'🤍'}</button>
+      ${photo(r)}
+      <div class="card-body">
+        <h3>${esc(r.name)}</h3>
+        <div class="meta"><span>⏱ 總共 ${hm(r.totalTime)}</span><span>🍽 ${esc(r.yieldText||"")}</span></div>
+        <div class="meta" style="margin-top:4px"><span class="tag">${esc(r.category)}</span><span class="tag">${esc(r.level)}</span><span class="tag">${r.components.length} 組配方</span></div>
+        <div class="parts">${r.components.map((c,i)=>`<span class="dot" style="background:${color(i)}">${esc(c.name)}</span>`).join("")}</div>
+      </div>
+    </div>`).join("");
+}
+$("#chips").addEventListener("click", e=>{ const f=e.target.dataset.f; if(!f) return; filter=f; renderChips(); renderGrid(); });
+$("#grid").addEventListener("click", e=>{
+  const fid=e.target.dataset.fav;
+  if(fid){ e.stopPropagation(); favs=favs.includes(fid)?favs.filter(x=>x!==fid):[...favs,fid]; saveFavs(); renderGrid(); return; }
+  const c=e.target.closest(".card"); if(c) openRecipe(c.dataset.id);
+});
+$("#q").addEventListener("input", e=>{ keyword=e.target.value.trim(); renderGrid(); });
+$("#favBtn").addEventListener("click", ()=>{ onlyFav=!onlyFav; $("#favBtn").textContent=onlyFav?"← 全部甜點":"♡ 我的收藏"; renderGrid(); });
+
+/* ===== 彈出視窗 ===== */
+function openSheet(html){ $("#sheet").innerHTML=`<button class="close" data-close aria-label="關閉">✕</button>`+html; $("#overlay").classList.add("show"); document.body.style.overflow="hidden"; }
+function closeSheet(){ $("#overlay").classList.remove("show"); document.body.style.overflow=""; }
+$("#overlay").addEventListener("click", e=>{ if(e.target.id==="overlay" || e.target.hasAttribute("data-close")) closeSheet(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeSheet(); });
+
+/* ===== 甜點詳細頁 ===== */
+let current=null, view={tab:"all", size:null, mult:1};
+function ratio(){ const r=current; let k=view.mult; if(r.mold && r.mold.size && view.size) k*= (view.size/r.mold.size)**2; return k; }
+function qtyText(i,k){ return i.qty==null ? esc(i.unit) : fmt(i.qty*k)+" "+esc(i.unit); }
+function compWeight(c,k){ const g=c.ingredients.filter(i=>i.qty!=null && (i.unit==="g"||i.unit==="克")).reduce((a,i)=>a+i.qty*k,0); return g?`約 ${fmt(g)} g`:""; }
+function shoppingList(r,k){
+  const map=new Map();
+  r.components.forEach(c=>c.ingredients.forEach(i=>{
+    const base=i.name.replace(/（.*?）|\(.*?\)/g,"").trim()||i.name;
+    const key=base+"|"+(i.qty==null?"*":i.unit);
+    const e=map.get(key)||{name:base,unit:i.unit,qty:i.qty==null?null:0,from:[]};
+    if(i.qty!=null) e.qty+=i.qty*k;
+    if(!e.from.includes(c.name)) e.from.push(c.name);
+    map.set(key,e);
+  }));
+  return [...map.values()];
+}
+function openRecipe(id){
+  current=RECIPES.find(r=>r.id===id); if(!current) return;
+  view={tab:"all", size: current.mold && current.mold.size ? current.mold.size : null, mult:1};
+  renderRecipe(); $("#sheet").scrollTop=0;
+}
+function renderRecipe(){
+  const r=current, k=ratio();
+  const sizeCtl = (r.mold && r.mold.size)
+    ? `<div class="scale-row">📐 ${esc(r.mold.shape||"模具")}：原配方 <b>${r.mold.size} 吋</b> → 改做
+         <select id="sizeSel">${SIZES.map(s=>`<option value="${s}" ${s===view.size?"selected":""}>${s} 吋</option>`).join("")}</select></div>` : "";
+  const comps = r.components.map((c,idx)=>({c,idx})).filter(x=>view.tab==="all"||view.tab===String(x.idx));
+  const body = view.tab==="list"
+    ? `<div class="comp" style="border-left-color:var(--ink)">
+         <h3>🛒 總材料清單 <span class="comp-total">同名材料已合併，可直接拿去備料或採購</span></h3>
+         <ul class="ing">${shoppingList(r,k).map(e=>`
+           <li><label><input type="checkbox"><span>${esc(e.name)} <span class="from">（${e.from.map(esc).join("、")}）</span></span></label>
+           <span>${e.qty==null?esc(e.unit):fmt(e.qty)+" "+esc(e.unit)}</span></li>`).join("")}</ul>
+       </div>`
+    : comps.map(({c,idx})=>`
+       <div class="comp" style="border-left-color:${color(idx)}">
+         <h3><span>${idx+1}. ${esc(c.name)}</span><span class="comp-total">${compWeight(c,k)}</span></h3>
+         ${c.note?`<div class="note">📌 ${esc(c.note)}</div>`:""}
+         ${c.ingredients.length?`<h4>材料</h4><ul class="ing">${c.ingredients.map(i=>`
+           <li><label><input type="checkbox"><span>${esc(i.name)}</span></label><span>${qtyText(i,k)}</span></li>`).join("")}</ul>`:""}
+         ${c.steps.length?`<h4>步驟</h4><ol class="steps">${c.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`:""}
+       </div>`).join("");
+  openSheet(`
+    ${photo(r)}
+    <div class="sheet-inner">
+      <h2>${esc(r.name)}</h2>
+      <div class="meta"><span>🍽 ${esc(r.yieldText||"")}</span><span>👩‍🍳 實作 ${hm(r.activeTime)}</span><span>⏱ 總共 ${hm(r.totalTime)}（含烘烤、冷藏）</span>
+        <span class="tag">${esc(r.category)}</span><span class="tag">${esc(r.level)}</span></div>
+      <div class="scale">
+        ${sizeCtl}
+        <div class="scale-row">✖️ 倍數：
+          ${[0.5,1,1.5,2].map(m=>`<button class="btn tiny ${m===view.mult?'':'ghost'}" data-mult="${m}">×${m}</button>`).join("")}
+          <span>目前份量 = 原配方 <span class="ratio">× ${(Math.round(k*100)/100)}</span></span>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab ${view.tab==='all'?'on':''}" data-tab="all">全部配方</button>
+        ${r.components.map((c,i)=>`<button class="tab ${view.tab===String(i)?'on':''}" data-tab="${i}" style="${view.tab===String(i)?'':'border-left:4px solid '+color(i)}">${esc(c.name)}</button>`).join("")}
+        <button class="tab ${view.tab==='list'?'on':''}" data-tab="list">🛒 總材料清單</button>
+      </div>
+      ${body}
+      ${r.tip?`<div class="tip">💡 小撇步：${esc(r.tip)}</div>`:""}
+      <div class="actions">
+        <button class="btn ghost small" id="printBtn">🖨 列印</button>
+        <button class="btn ghost small" id="editBtn">✏️ 編輯</button>
+        <button class="btn danger small" id="delBtn">🗑 刪除</button>
+      </div>
+    </div>`);
+  if($("#sizeSel")) $("#sizeSel").onchange=e=>{ view.size=+e.target.value; rerender(); };
+  $("#sheet").querySelectorAll("[data-mult]").forEach(b=>b.onclick=()=>{ view.mult=+b.dataset.mult; rerender(); });
+  $("#sheet").querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ view.tab=b.dataset.tab; rerender(); });
+  $("#sheet").querySelectorAll("ul.ing input").forEach(cb=>cb.onchange=()=>cb.closest("li").classList.toggle("done",cb.checked));
+  $("#printBtn").onclick=()=>window.print();
+  $("#editBtn").onclick=()=>openForm(r);
+  $("#delBtn").onclick=()=>{
+    if(!confirm(`確定刪除「${r.name}」？\n（發布前都可以按「還原網站版本」救回）`)) return;
+    RECIPES=RECIPES.filter(x=>x.id!==r.id);
+    if(saveLocal()){ closeSheet(); renderChips(); renderGrid(); toast("已刪除「"+r.name+"」"); }
+  };
+}
+function rerender(){ const s=$("#sheet").scrollTop; renderRecipe(); $("#sheet").scrollTop=s; }
+
+/* ===== 新增 / 編輯表單 ===== */
+let formPhoto=null;
+function ingToText(list){ return list.map(i=> i.qty==null ? `${i.name} ${i.unit}`.trim() : `${i.name} ${fmt(i.qty)} ${i.unit}`.trim()).join("\n"); }
+function parseIng(text){
+  return text.split("\n").map(s=>s.trim()).filter(Boolean).map(line=>{
+    const vague=line.match(/^(.+?)\s*(少許|適量|一小撮|些許)$/);
+    if(vague) return {name:vague[1].trim(),qty:null,unit:vague[2]};
+    const m=line.match(/^(.+?)\s*(\d+\/\d+|\d+(?:\.\d+)?)\s*([^\d\s]*)$/);
+    if(m){ let q=m[2]; q=q.includes("/")?(+q.split("/")[0])/(+q.split("/")[1]):+q; return {name:m[1].trim(),qty:q,unit:m[3].trim()}; }
+    return {name:line,qty:null,unit:""};
+  });
+}
+function compBlock(c,i){
+  return `<div class="fcomp" data-comp style="border-left-color:${color(i)}">
+    <div class="fcomp-head"><b>配方 ${i+1}</b>
+      <span style="display:flex;gap:6px">
+        <button type="button" class="btn ghost tiny" data-up>↑</button>
+        <button type="button" class="btn ghost tiny" data-down>↓</button>
+        <button type="button" class="btn danger tiny" data-del>刪除這組</button>
+      </span></div>
+    <label class="f">配方名稱 * <span class="hint">例：蛋糕體、內餡、外皮、夾層、組裝</span></label>
+    <input type="text" data-k="name" value="${esc(c.name)}">
+    <label class="f">備註 <span class="hint">例：烤箱 170°C 35 分鐘、冷藏 1 小時</span></label>
+    <input type="text" data-k="note" value="${esc(c.note)}">
+    <label class="f">材料 <span class="hint">一行一項：名稱 數量 單位（例：低筋麵粉 55 g）；組裝可留空</span></label>
+    <textarea data-k="ing" placeholder="低筋麵粉 55 g&#10;蛋白 120 g&#10;鹽 少許">${esc(ingToText(c.ingredients))}</textarea>
+    <label class="f">步驟 * <span class="hint">一行一步</span></label>
+    <textarea data-k="steps">${esc(c.steps.join("\n"))}</textarea>
+  </div>`;
+}
+function readComps(){
+  return [...document.querySelectorAll("[data-comp]")].map(el=>({
+    name: el.querySelector('[data-k="name"]').value.trim(),
+    note: el.querySelector('[data-k="note"]').value.trim(),
+    ingredients: parseIng(el.querySelector('[data-k="ing"]').value),
+    steps: el.querySelector('[data-k="steps"]').value.split("\n").map(s=>s.trim()).filter(Boolean)
+  }));
+}
+function drawComps(list){
+  $("#fComps").innerHTML = list.map(compBlock).join("");
+  document.querySelectorAll("[data-comp]").forEach((el,i)=>{
+    el.querySelector("[data-del]").onclick=()=>{ const l=readComps(); if(l.length<=1){ toast("至少要保留一組配方"); return; } l.splice(i,1); drawComps(l); };
+    el.querySelector("[data-up]").onclick=()=>{ const l=readComps(); if(i>0){ [l[i-1],l[i]]=[l[i],l[i-1]]; drawComps(l); } };
+    el.querySelector("[data-down]").onclick=()=>{ const l=readComps(); if(i<l.length-1){ [l[i+1],l[i]]=[l[i],l[i+1]]; drawComps(l); } };
+  });
+}
+function openForm(r){
+  const isNew=!r;
+  r = r || {name:"",category:"蛋糕",level:"中等",mold:{shape:"圓模",size:6},yieldText:"",activeTime:60,totalTime:120,
+            components:[{name:"蛋糕體",note:"",ingredients:[],steps:[]},{name:"內餡",note:"",ingredients:[],steps:[]}],tip:""};
+  formPhoto = r.photo || null;
+  const mold=r.mold||{shape:"",size:null};
+  openSheet(`
+    <div class="sheet-inner form">
+      <h2>${isNew?"＋ 新增甜點":"✏️ 編輯甜點"}</h2>
+      <label class="f">甜點名稱 *</label>
+      <input type="text" id="fName" value="${esc(r.name)}" placeholder="例如：芒果千層蛋糕">
+      <div class="row">
+        <div><label class="f">分類</label><select id="fCat">${CATS.map(o=>`<option ${o===r.category?"selected":""}>${o}</option>`).join("")}</select></div>
+        <div><label class="f">難度</label><select id="fLevel">${LEVELS.map(o=>`<option ${o===r.level?"selected":""}>${o}</option>`).join("")}</select></div>
+        <div><label class="f">份量說明</label><input type="text" id="fYield" value="${esc(r.yieldText)}" placeholder="6 吋 1 個"></div>
+        <div><label class="f">模具種類</label><input type="text" id="fShape" value="${esc(mold.shape)}" placeholder="圓模／塔模／方形容器"></div>
+        <div><label class="f">模具尺寸（吋）<span class="hint">圓形才填，可換算</span></label>
+          <select id="fSize"><option value="">不換算</option>${SIZES.map(s=>`<option value="${s}" ${s===mold.size?"selected":""}>${s} 吋</option>`).join("")}</select></div>
+        <div></div>
+        <div><label class="f">實作時間（分）</label><input type="number" id="fActive" min="0" value="${esc(r.activeTime)}"></div>
+        <div><label class="f">總時間（分）<span class="hint">含烘烤冷藏</span></label><input type="number" id="fTotal" min="0" value="${esc(r.totalTime)}"></div>
+      </div>
+      <div id="fComps"></div>
+      <button type="button" class="btn ghost small" id="fAddComp">＋ 加一組配方</button>
+      <label class="f">小撇步 <span class="hint">可留空</span></label>
+      <input type="text" id="fTip" value="${esc(r.tip)}">
+      <label class="f">成品照片 <span class="hint">JPG / PNG，會自動縮小</span></label>
+      <div class="photo-box">
+        <div class="ph" id="fPrev">${formPhoto?`<img src="${esc(formPhoto)}">`:"未選照片"}</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <input type="file" id="fFile" accept="image/jpeg,image/png,image/webp">
+          <button class="btn ghost small" id="fNoPhoto" type="button">移除照片</button>
+        </div>
+      </div>
+      <div class="err" id="fErr"></div>
+      <div class="actions">
+        <button class="btn" id="fSave">💾 儲存</button>
+        <button class="btn ghost" data-close>取消</button>
+      </div>
+    </div>`);
+  $("#sheet").scrollTop=0;
+  drawComps(clone(r.components));
+  $("#fAddComp").onclick=()=>{ const l=readComps(); l.push({name:"",note:"",ingredients:[],steps:[]}); drawComps(l); };
+  $("#fFile").onchange=e=>readPhoto(e.target.files[0]);
+  $("#fNoPhoto").onclick=()=>{ formPhoto=""; $("#fPrev").innerHTML="未選照片"; $("#fFile").value=""; };
+  $("#fSave").onclick=()=>saveForm(isNew?null:r.id);
+}
+function readPhoto(file){
+  if(!file) return;
+  const fr=new FileReader();
+  fr.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const max=900, s=Math.min(1,max/Math.max(img.width,img.height));
+      const c=document.createElement("canvas"); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      formPhoto=c.toDataURL("image/jpeg",0.75); $("#fPrev").innerHTML=`<img src="${formPhoto}">`;
+    };
+    img.onerror=()=>{ $("#fErr").textContent="這張照片的格式無法讀取（例如 iPhone 的 HEIC），請改用 JPG 或 PNG。"; };
+    img.src=fr.result;
+  };
+  fr.readAsDataURL(file);
+}
+function saveForm(editId){
+  const name=$("#fName").value.trim();
+  const comps=readComps().filter(c=>c.name||c.ingredients.length||c.steps.length);
+  const err=[];
+  if(!name) err.push("請填甜點名稱");
+  if(!comps.length) err.push("請至少填一組配方");
+  comps.forEach((c,i)=>{ if(!c.name) err.push(`配方 ${i+1} 沒有名稱`); if(!c.steps.length) err.push(`「${c.name||"配方 "+(i+1)}」沒有步驟`); });
+  if(err.length){ $("#fErr").textContent="⚠️ "+err.join("、"); return; }
+  const size=$("#fSize").value?+$("#fSize").value:null;
+  const data={name,category:$("#fCat").value,level:$("#fLevel").value,yieldText:$("#fYield").value.trim(),
+    mold:{shape:$("#fShape").value.trim(),size},activeTime:Math.max(0,parseInt($("#fActive").value)||0),
+    totalTime:Math.max(0,parseInt($("#fTotal").value)||0),components:comps,tip:$("#fTip").value.trim()};
+  let rec;
+  if(editId){
+    const old=RECIPES.find(x=>x.id===editId); rec={...old,...data};
+    if(formPhoto){ rec.photo=formPhoto; delete rec.noPhoto; } else if(formPhoto===""){ delete rec.photo; rec.noPhoto=true; }
+    RECIPES=RECIPES.map(x=>x.id===editId?rec:x);
+  }else{
+    rec={id:"d"+Date.now(),...data}; if(formPhoto) rec.photo=formPhoto; RECIPES=[...RECIPES,rec];
+  }
+  if(saveLocal()){ renderChips(); renderGrid(); current=rec; view={tab:"all",size:rec.mold.size,mult:1}; renderRecipe(); $("#sheet").scrollTop=0;
+    toast("已儲存在這台裝置。要給所有人看，記得按「📤 發布」"); }
+}
+
+/* ===== 發布 ===== */
+function publish(){
+  const data={app:"甜點工作室",updated:new Date().toISOString(),recipes:RECIPES};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="recipes.json"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  openSheet(`
+    <div class="sheet-inner help">
+      <h2>📤 已下載 recipes.json</h2>
+      <p>再做一步，所有人就能看到：</p>
+      <ol>
+        <li>檔名如果變成 recipes (1).json，先改回 <b>recipes.json</b></li>
+        <li>放進專案資料夾 <b>C:\\Claude\\dessert-recipes</b>，選「取代」</li>
+        <li>GitHub Desktop：填 Summary → <b>Commit to main</b> → <b>Push origin</b></li>
+        <li>等 1–10 分鐘重新整理網頁，黃色提示消失就代表發布成功</li>
+      </ol>
+      <div class="actions"><button class="btn" data-close>知道了</button></div>
+    </div>`);
+}
+$("#publishBtn").onclick=publish;
+$("#bannerPublish").onclick=publish;
+$("#addBtn").onclick=()=>openForm(null);
+$("#resetBtn").onclick=()=>{
+  if(!confirm("要丟掉這台裝置上尚未發布的修改，回到網站版本嗎？")) return;
+  store(LOCAL_KEY,null); RECIPES=clone(siteRecipes); renderChips(); renderGrid(); updateBanner(); toast("已還原為網站版本");
+};
+
+/* ===== 啟動 ===== */
+(async function init(){
+  try{
+    const res=await fetch("recipes.json",{cache:"no-store"});
+    if(res.ok){ const j=await res.json(); if(Array.isArray(j.recipes)) siteRecipes=j.recipes; }
+  }catch(e){}
+  const local=load(LOCAL_KEY);
+  if(local && JSON.stringify(local)===JSON.stringify(siteRecipes)) store(LOCAL_KEY,null);
+  RECIPES=load(LOCAL_KEY) || clone(siteRecipes);
+  renderChips(); renderGrid(); updateBanner();
+})();
+</script>
+</body>
+</html>
